@@ -11,7 +11,6 @@ import android.view.View
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.ProgressBar
-import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
@@ -56,7 +55,6 @@ class MainActivity : AppCompatActivity() {
         findViewById<Button>(R.id.settingsButton).setOnClickListener {
             startActivity(Intent(this, SettingsActivity::class.java))
         }
-        findViewById<ScrollView>(R.id.logScroll)
     }
 
     override fun onResume() {
@@ -116,6 +114,7 @@ class MainActivity : AppCompatActivity() {
                 val api = GceApi(sa, effectiveProject(sa))
                 val instances = api.listInstances()
                 runOnUiThread {
+                    if (isFinishing || isDestroyed) return@runOnUiThread
                     setBusy(false)
                     renderInstances(instances)
                     statusText.text = "인스턴스 ${instances.size}개 · 방금 새로고침"
@@ -124,6 +123,7 @@ class MainActivity : AppCompatActivity() {
                 }
             } catch (e: Exception) {
                 runOnUiThread {
+                    if (isFinishing || isDestroyed) return@runOnUiThread
                     setBusy(false)
                     statusText.text = "새로고침 실패"
                     LogStore.add("오류: ${e.message}")
@@ -259,9 +259,12 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun confirmAction(inst: GceInstance, action: GceAction, note: String) {
+        val fullNote = if (inst.hasLocalSsd) {
+            note + "\n\n주의: 로컬 SSD가 붙은 인스턴스라 실행 시 로컬 SSD 데이터가 삭제됩니다."
+        } else note
         AlertDialog.Builder(this)
             .setTitle("${inst.name} ${action.label}")
-            .setMessage(note)
+            .setMessage(fullNote)
             .setNegativeButton("취소", null)
             .setPositiveButton(action.label) { _, _ -> runInstanceAction(inst, action) }
             .show()
@@ -280,6 +283,7 @@ class MainActivity : AppCompatActivity() {
                 val api = GceApi(sa, effectiveProject(sa))
                 api.runAction(inst, action)
                 runOnUiThread {
+                    if (isFinishing || isDestroyed) return@runOnUiThread
                     setBusy(false)
                     LogStore.add("${inst.name} ${action.label} 완료")
                     showLog()
@@ -288,6 +292,7 @@ class MainActivity : AppCompatActivity() {
                 }
             } catch (e: Exception) {
                 runOnUiThread {
+                    if (isFinishing || isDestroyed) return@runOnUiThread
                     setBusy(false)
                     statusText.text = "${action.label} 실패"
                     LogStore.add("${inst.name} ${action.label} 실패: ${e.message}")

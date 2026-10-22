@@ -13,6 +13,7 @@ data class GceInstance(
     val externalIp: String?,
     val internalIp: String?,
     val lastStartTimestamp: String?,
+    val hasLocalSsd: Boolean = false,
 )
 
 enum class GceAction(val path: String, val label: String) {
@@ -30,12 +31,22 @@ class GceApi(private val sa: ServiceAccount, private val project: String) {
 
     private fun token(): String = GceAuth.accessToken(sa)
 
-    /** 프로젝트 전체 영역의 인스턴스를 한 번에 조회한다 (aggregated list). */
+    /** 프로젝트 전체 영역의 인스턴스를 한 번에 조회한다 (aggregated list, 페이지네이션 포함). */
     fun listInstances(): List<GceInstance> {
-        val url = "$BASE/projects/${enc(project)}/aggregated/instances"
-        val j = request("GET", url)
-        val items = j.optJSONObject("items") ?: return emptyList()
         val result = mutableListOf<GceInstance>()
+        var pageToken: String? = null
+        while (true) {
+            var url = "$BASE/projects/${enc(project)}/aggregated/instances"
+            if (pageToken != null) url += "?pageToken=${enc(pageToken)}"
+            val j = request("GET", url)
+            collectInstances(j, result)
+            pageToken = j.optString("nextPageToken").ifEmpty { null } ?: break
+        }
+        return result.sortedWith(compareBy({ it.zone }, { it.name }))
+    }
+
+    private fun collectInstances(j: JSONObject, result: MutableList<GceInstance>) {
+        val items = j.optJSONObject("items") ?: return
         val zoneKeys = items.keys()
         while (zoneKeys.hasNext()) {
             val zoneKey = zoneKeys.next() // "zones/asia-northeast3-a"
@@ -56,6 +67,15 @@ class GceApi(private val sa: ServiceAccount, private val project: String) {
                         extIp = acs.getJSONObject(0).optString("natIP").ifEmpty { null }
                     }
                 }
+                var hasLocalSsd = false
+                val disks = o.optJSONArray("disks")
+                if (disks != null) {
+                    for (d in 0 until disks.length()) {
+                        val diskType = disks.getJSONObject(d).optString("type")
+                            .substringAfterLast('/')
+                        if (diskType == "local-ssd") { hasLocalSsd = true; break }
+                    }
+                }
                 result.add(
                     GceInstance(
                         name = o.optString("name"),
@@ -65,11 +85,11 @@ class GceApi(private val sa: ServiceAccount, private val project: String) {
                         externalIp = extIp,
                         internalIp = intIp,
                         lastStartTimestamp = o.optString("lastStartTimestamp").ifEmpty { null },
+                        hasLocalSsd = hasLocalSsd,
                     )
                 )
             }
         }
-        return result.sortedWith(compareBy({ it.zone }, { it.name }))
     }
 
     /**
@@ -77,9 +97,14 @@ class GceApi(private val sa: ServiceAccount, private val project: String) {
      * 실패하면 Google이 준 오류 메시지로 예외를 던진다.
      */
     fun runAction(inst: GceInstance, action: GceAction, timeoutMs: Long = 120_000) {
-        val url = "$BASE/projects/${enc(project)}/zones/${enc(inst.zone)}" +
+        var url = "$BASE/projects/${enc(project)}/zones/${enc(inst.zone)}" +
             "/instances/${enc(inst.name)}/${action.path}"
-        val op = request("POST", url, body = "{}")
+        // 로컬 SSD가 있는 인스턴스는 stop/suspend 시 discardLocalSsd 지정을 요구한다 (데이터 삭제됨)
+        if (inst.hasLocalSsd && (action == GceAction.STOP || action == GceAction.SUSPEND)) {
+            url += "?discardLocalSsd=true"
+        }
+        // 공식 스펙상 이 메서드들은 요청 본문이 비어 있어야 한다 — 본문 없이 POST한다
+        val op = request("POST", url)
         val opName = op.optString("name")
         if (opName.isEmpty() || op.optString("status") == "DONE") {
             checkOperationError(op)
