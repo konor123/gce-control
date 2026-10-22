@@ -1,0 +1,16 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Material cloud 아이콘을 108dp 적응형 캔버스 중앙에 배치 (스케일 3, 오프셋 30) -->
+    <group
+        android:scaleX="3"
+        android:scaleY="3"
+        android:translateX="18"
+        android:translateY="18">
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M19.35,10.04A7.49,7.49 0 0,0 12,4C9.11,4 6.6,5.64 5.35,8.04A5.994,5.994 0 0,0 0,14c0,3.31 2.69,6 6,6h13c2.76,0 5,-2.24 5,-5C24,12.36 21.95,10.42 19.35,10.04Z" />
+    </group>
+</vector>

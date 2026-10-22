@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="설정"
+            android:textSize="22sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="서비스 계정"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/saInfoText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:textSize="13.5sp" />
+
+        <Button
+            android:id="@+id/importButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="서비스 계정 JSON 키 가져오기" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="프로젝트 ID 직접 지정 (선택)"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:textSize="13sp"
+            android:textColor="#666666"
+            android:text="비워 두면 JSON에 적힌 프로젝트를 사용합니다. 서비스 계정이 다른 프로젝트에도 권한이 있을 때만 지정하세요." />
+
+        <EditText
+            android:id="@+id/projectEdit"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:hint="예: my-project-123456"
+            android:inputType="text"
+            android:importantForAutofill="no" />
+
+        <Button
+            android:id="@+id/saveProjectButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="프로젝트 저장" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="서비스 계정 만드는 법"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:textSize="13.5sp"
+            android:lineSpacingMultiplier="1.25"
+            android:text="1. Google Cloud 콘솔에서 대상 프로젝트를 열고 Compute Engine API를 사용 설정합니다.\n2. IAM 및 관리자 → 서비스 계정 → 서비스 계정 만들기 (이름은 gce-control 등 자유)\n3. 역할로 'Compute 인스턴스 관리자(v1)' (compute.instanceAdmin.v1)를 부여합니다.\n4. 만든 계정 → 키 → 키 추가 → 새 키 만들기 → JSON을 내려받습니다.\n5. 이 화면에서 그 JSON 파일을 가져오면 끝입니다.\n\nJSON 키는 이 폰의 앱 전용 저장소에만 보관되고 기기 백업에는 포함되지 않습니다. 폰을 잃어버리면 콘솔에서 해당 키를 삭제해 무효화하세요." />
+
+        <Button
+            android:id="@+id/clearButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:text="자격증명 삭제" />
+    </LinearLayout>
+</ScrollView>
