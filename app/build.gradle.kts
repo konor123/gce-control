@@ -11,8 +11,8 @@ android {
         applicationId = "com.ju.gcecontrol"
         minSdk = 26
         targetSdk = 34
-        versionCode = 3
-        versionName = "1.1.0"
+        versionCode = 4
+        versionName = "1.1.1"
     }
 
     // CI에서 고정 서명 키로 release APK에 서명한다 (서명이 바뀌면 업데이트 설치가 실패하므로).

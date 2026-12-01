@@ -1,16 +1,25 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
-    android:viewportWidth="24"
-    android:viewportHeight="24">
-    <!-- Material cloud 아이콘을 108dp 적응형 캔버스 중앙에 배치 (24dp×3=72dp, 오프셋 18) -->
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- 흰 구름 + 구름 속 전원 심볼(배경색으로 뚫은 형태): 클라우드 + 전원 제어 -->
     <group
         android:scaleX="3"
         android:scaleY="3"
         android:translateX="18"
-        android:translateY="18">
+        android:translateY="24">
         <path
             android:fillColor="#FFFFFF"
             android:pathData="M19.35,10.04A7.49,7.49 0 0,0 12,4C9.11,4 6.6,5.64 5.35,8.04A5.994,5.994 0 0,0 0,14c0,3.31 2.69,6 6,6h13c2.76,0 5,-2.24 5,-5C24,12.36 21.95,10.42 19.35,10.04Z" />
+    </group>
+    <group
+        android:scaleX="1.9"
+        android:scaleY="1.9"
+        android:translateX="31.2"
+        android:translateY="35.2">
+        <path
+            android:fillColor="#1557B0"
+            android:pathData="M13,3h-2v10h2V3zM12,18a5,5 0 0,0 5,-5c0,-2.42 -1.72,-4.44 -4,-4.9v2.07c1.2,0.42 2,1.55 2,2.83a3,3 0 1,1 -6,0c0,-1.28 0.8,-2.41 2,-2.83V6.1C8.72,6.56 7,8.58 7,11a5,5 0 0,0 5,5z" />
     </group>
 </vector>
