@@ -3,6 +3,7 @@ package com.ju.gcecontrol
 import android.os.Bundle
 import android.widget.Button
 import android.widget.EditText
+import android.widget.Switch
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
@@ -41,6 +42,19 @@ class SettingsActivity : AppCompatActivity() {
         infoText = findViewById(R.id.saInfoText)
         projectEdit = findViewById(R.id.projectEdit)
         projectEdit.setText(CredStore.projectOverride(this))
+
+        val biometricSwitch = findViewById<Switch>(R.id.biometricSwitch)
+        biometricSwitch.isChecked = CredStore.isBiometricEnabled(this)
+        biometricSwitch.setOnCheckedChangeListener { _, checked ->
+            CredStore.setBiometricEnabled(this, checked)
+            if (checked && !BiometricAuth.isAvailable(this)) {
+                Toast.makeText(
+                    this,
+                    "이 기기에서 지문/PIN 확인을 사용할 수 없어 동작이 바로 실행됩니다",
+                    Toast.LENGTH_LONG
+                ).show()
+            }
+        }
 
         findViewById<Button>(R.id.importButton).setOnClickListener {
             pickJson.launch(arrayOf("application/json", "application/octet-stream", "*/*"))

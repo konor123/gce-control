@@ -48,7 +48,12 @@ class ConfirmActionActivity : AppCompatActivity() {
             .setTitle("$name ${action.label}")
             .setMessage("$project · $zone\n\n$fullNote")
             .setNegativeButton("취소") { _, _ -> finish() }
-            .setPositiveButton(action.label) { _, _ -> runAction(project, zone, name, action) }
+            .setPositiveButton(action.label) { _, _ ->
+                // 위젯 동작도 지문/PIN 확인을 거친 뒤 실행 (취소하면 실행 안 하고 팝업만 닫힘)
+                BiometricAuth.confirm(this, "$name ${action.label}") {
+                    runAction(project, zone, name, action)
+                }
+            }
             .setOnDismissListener { if (!isFinishing) finish() }
             .setCancelable(true)
             .show()

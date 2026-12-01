@@ -74,6 +74,31 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
+            android:text="전원 동작 확인"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <Switch
+            android:id="@+id/biometricSwitch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:checked="true"
+            android:text="전원 동작 시 지문/PIN 확인"
+            android:textSize="14sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:textSize="13sp"
+            android:textColor="#666666"
+            android:text="켜면 시작/재개/일시정지/정지 전에 지문 또는 기기 PIN으로 확인합니다. 앱과 위젯 모두에 적용됩니다. 지문을 등록하지 않았다면 기기 PIN으로 확인합니다." />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
             android:text="서비스 계정 만드는 법"
             android:textSize="16sp"
             android:textStyle="bold" />

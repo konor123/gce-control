@@ -224,12 +224,12 @@ class MainActivity : AppCompatActivity() {
             }
             "SUSPENDED" -> {
                 btnRow.addView(actionButton("재개", primary = true) {
-                    runInstanceAction(inst, GceAction.RESUME)
+                    requestAction(inst, GceAction.RESUME)
                 })
             }
             "TERMINATED" -> {
                 btnRow.addView(actionButton("시작", primary = true) {
-                    runInstanceAction(inst, GceAction.START)
+                    requestAction(inst, GceAction.START)
                 })
             }
             else -> {
@@ -267,8 +267,15 @@ class MainActivity : AppCompatActivity() {
             .setTitle("${inst.name} ${action.label}")
             .setMessage(fullNote)
             .setNegativeButton("취소", null)
-            .setPositiveButton(action.label) { _, _ -> runInstanceAction(inst, action) }
+            .setPositiveButton(action.label) { _, _ -> requestAction(inst, action) }
             .show()
+    }
+
+    /** 전원 동작 전 지문/PIN 확인을 거친 뒤 실행 */
+    private fun requestAction(inst: GceInstance, action: GceAction) {
+        BiometricAuth.confirm(this, "${inst.name} ${action.label}") {
+            runInstanceAction(inst, action)
+        }
     }
 
     private fun runInstanceAction(inst: GceInstance, action: GceAction) {

@@ -27,6 +27,9 @@ Google Cloud Compute Engine 인스턴스를 폰에서 간편하게 켜고 끄는
 자격증명(JSON 키)은 앱 전용 내부 저장소에만 보관되며 기기 백업에서 제외된다
 (`allowBackup=false`). 프로젝트를 직접 지정하지 않으면 JSON의 `project_id`를 사용한다.
 
+전원 동작(시작/재개/일시정지/정지)은 실행 전에 지문 또는 기기 PIN으로 확인한다
+(앱과 위젯 모두, 설정에서 끌 수 있음). 지문 정보는 앱으로 넘어오지 않는다.
+
 ## 개발
 
 - 패키지: `com.ju.gcecontrol`, Kotlin, minSdk 26 / targetSdk 34

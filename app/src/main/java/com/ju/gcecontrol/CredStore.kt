@@ -13,6 +13,7 @@ object CredStore {
     private const val FILE_NAME = "service-account.json"
     private const val PREFS = "gcecontrol"
     private const val KEY_PROJECT_OVERRIDE = "project_override"
+    private const val KEY_BIOMETRIC_ENABLED = "biometric_enabled"
 
     fun saveJson(context: Context, json: String) {
         File(context.filesDir, FILE_NAME).writeText(json)
@@ -36,6 +37,14 @@ object CredStore {
 
     fun setProjectOverride(context: Context, value: String) {
         prefs(context).edit().putString(KEY_PROJECT_OVERRIDE, value.trim()).apply()
+    }
+
+    /** 전원 동작 전 지문/PIN 확인 여부 (기본 켜짐) */
+    fun isBiometricEnabled(context: Context): Boolean =
+        prefs(context).getBoolean(KEY_BIOMETRIC_ENABLED, true)
+
+    fun setBiometricEnabled(context: Context, enabled: Boolean) {
+        prefs(context).edit().putBoolean(KEY_BIOMETRIC_ENABLED, enabled).apply()
     }
 
     private fun prefs(context: Context) =
