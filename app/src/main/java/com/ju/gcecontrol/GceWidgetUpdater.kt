@@ -136,6 +136,7 @@ object GceWidgetUpdater {
         val label = when (action) {
             GceAction.SUSPEND -> "⏸"
             GceAction.RESUME, GceAction.START -> "▶"
+            GceAction.STOP -> "■" // 1x1에서는 사용하지 않지만 when 완전성용
             null -> "·"
         }
         views.setTextViewText(R.id.widgetSmallAction, label)
