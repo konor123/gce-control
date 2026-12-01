@@ -120,6 +120,7 @@ class MainActivity : AppCompatActivity() {
                     statusText.text = "인스턴스 ${instances.size}개 · 방금 새로고침"
                     if (!silent) LogStore.add("목록 새로고침: ${instances.size}개")
                     showLog()
+                    GceWidgetUpdater.updateAll(this)
                 }
             } catch (e: Exception) {
                 runOnUiThread {

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">GCE 컨트롤러</string>
+    <string name="widget_wide_desc">GCE 인스턴스 상태와 재개/일시정지 버튼 (1x4)</string>
+    <string name="widget_small_desc">GCE 인스턴스 상태와 재개/일시정지 버튼 (1x1)</string>
+</resources>

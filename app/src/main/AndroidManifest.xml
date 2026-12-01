@@ -26,5 +26,39 @@
             android:name=".SettingsActivity"
             android:exported="false"
             android:label="설정" />
+
+        <activity
+            android:name=".WidgetConfigActivity"
+            android:exported="true"
+            android:label="위젯 인스턴스 선택" />
+
+        <activity
+            android:name=".ConfirmActionActivity"
+            android:exported="false"
+            android:theme="@style/Theme.GceControl.Dialog" />
+
+        <receiver
+            android:name=".GceWidgetWideProvider"
+            android:exported="true"
+            android:label="GCE 컨트롤러 (1x4)">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_wide_info" />
+        </receiver>
+
+        <receiver
+            android:name=".GceWidgetSmallProvider"
+            android:exported="true"
+            android:label="GCE 컨트롤러 (1x1)">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_small_info" />
+        </receiver>
     </application>
 </manifest>
