@@ -260,6 +260,17 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun confirmAction(inst: GceInstance, action: GceAction, note: String) {
+        // 지문 확인이 가능하면 팝업 없이 바로 지문 창 (지문 자체가 확인 절차)
+        if (CredStore.isBiometricEnabled(this) && BiometricAuth.isAvailable(this)) {
+            val subtitle = if (inst.hasLocalSsd) {
+                "로컬 SSD 데이터가 삭제됩니다. 지문 또는 기기 PIN으로 확인하세요"
+            } else null
+            BiometricAuth.confirm(this, "${inst.name} ${action.label}", subtitle = subtitle) {
+                runInstanceAction(inst, action)
+            }
+            return
+        }
+        // 지문 확인을 못 쓰면 확인 팝업이 오조작 방지를 대신한다
         val fullNote = if (inst.hasLocalSsd) {
             note + "\n\n주의: 로컬 SSD가 붙은 인스턴스라 실행 시 로컬 SSD 데이터가 삭제됩니다."
         } else note
