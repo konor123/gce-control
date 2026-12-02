@@ -7,8 +7,10 @@ import androidx.appcompat.app.AppCompatActivity
 import kotlin.concurrent.thread
 
 /**
- * 위젯에서 동작 버튼을 탭했을 때 뜨는 확인 팝업.
- * 다이얼로그 테마의 투명 액티비티로, 확인을 눌러야만 동작이 실행된다 (오조작 방지).
+ * 위젯에서 동작 버튼을 탭했을 때 뜨는 확인 단계.
+ * 지문 확인이 가능하면 확인 팝업 없이 바로 지문 창으로 간다
+ * (버튼 탭 → 지문 창 → 성공 시 실행).
+ * 지문 확인이 꺼져 있거나 기기에서 사용할 수 없으면 기존 확인 팝업이 뜬다.
  */
 class ConfirmActionActivity : AppCompatActivity() {
 
@@ -34,6 +36,24 @@ class ConfirmActionActivity : AppCompatActivity() {
         }
         val hasLocalSsd = intent.getBooleanExtra(EXTRA_HAS_LOCAL_SSD, false)
 
+        // 지문 확인이 가능하면 팝업 없이 바로 지문 창 (지문 자체가 확인 절차)
+        if (CredStore.isBiometricEnabled(this) && BiometricAuth.isAvailable(this)) {
+            val subtitle = if (hasLocalSsd && (action == GceAction.SUSPEND || action == GceAction.STOP)) {
+                "로컬 SSD 데이터가 삭제됩니다. 지문 또는 기기 PIN으로 확인하세요"
+            } else {
+                "$project · $zone — 지문 또는 기기 PIN으로 확인하세요"
+            }
+            BiometricAuth.confirm(
+                this, "$name ${action.label}",
+                subtitle = subtitle,
+                onCancelled = { finish() },
+            ) {
+                runAction(project, zone, name, action)
+            }
+            return
+        }
+
+        // 지문 확인을 못 쓰면 확인 팝업이 오조작 방지를 대신한다
         val note = when (action) {
             GceAction.SUSPEND -> "RAM 상태가 디스크에 저장되고, 다시 켤 때 그대로 복원됩니다.\n컴퓨팅 요금은 멈추고 저장된 메모리·디스크 요금만 나갑니다."
             GceAction.RESUME -> "일시정지된 인스턴스를 저장된 상태 그대로 다시 켭니다."
@@ -49,7 +69,6 @@ class ConfirmActionActivity : AppCompatActivity() {
             .setMessage("$project · $zone\n\n$fullNote")
             .setNegativeButton("취소") { _, _ -> finish() }
             .setPositiveButton(action.label) { _, _ ->
-                // 위젯 동작도 지문/PIN 확인을 거친 뒤 실행 (취소하면 실행 안 하고 팝업만 닫힘)
                 BiometricAuth.confirm(this, "$name ${action.label}") {
                     runAction(project, zone, name, action)
                 }

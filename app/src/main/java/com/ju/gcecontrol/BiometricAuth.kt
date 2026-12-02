@@ -23,13 +23,16 @@ object BiometricAuth {
             BiometricManager.BIOMETRIC_SUCCESS
 
     /**
-     * 확인 후 onSuccess()를 실행한다.
+     * 확인 후 onSuccess()를 실행한다. 취소/오류 시 onCancelled()를 실행하고
+     * 동작은 실행하지 않는다.
      * 지문 확인이 꺼져 있거나 기기에서 사용할 수 없으면 바로 실행한다
      * (앱을 아예 못 쓰게 만들지 않기 위해).
      */
     fun confirm(
         activity: AppCompatActivity,
         title: String,
+        subtitle: String? = null,
+        onCancelled: () -> Unit = {},
         onSuccess: () -> Unit,
     ) {
         if (!CredStore.isBiometricEnabled(activity)) {
@@ -58,12 +61,13 @@ object BiometricAuth {
                     ) {
                         Toast.makeText(activity, "확인 실패: $errString", Toast.LENGTH_LONG).show()
                     }
+                    onCancelled()
                 }
             }
         )
         val info = BiometricPrompt.PromptInfo.Builder()
             .setTitle(title)
-            .setSubtitle("계속하려면 지문 또는 기기 PIN으로 확인하세요")
+            .setSubtitle(subtitle ?: "계속하려면 지문 또는 기기 PIN으로 확인하세요")
             .setAllowedAuthenticators(AUTHENTICATORS)
             .build()
         prompt.authenticate(info)
