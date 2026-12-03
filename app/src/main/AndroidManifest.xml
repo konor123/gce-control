@@ -36,7 +36,7 @@
         <activity
             android:name=".ConfirmActionActivity"
             android:exported="false"
-            android:theme="@style/Theme.GceControl.Dialog" />
+            android:theme="@style/Theme.GceControl.Transparent" />
 
         <receiver
             android:name=".GceWidgetWideProvider"

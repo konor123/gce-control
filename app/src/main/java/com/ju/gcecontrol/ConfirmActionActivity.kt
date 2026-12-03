@@ -97,16 +97,11 @@ class ConfirmActionActivity : AppCompatActivity() {
             externalIp = null, internalIp = null, lastStartTimestamp = null,
             hasLocalSsd = intent.getBooleanExtra(EXTRA_HAS_LOCAL_SSD, false),
         )
-        Toast.makeText(this, "$name ${action.label} 중…", Toast.LENGTH_SHORT).show()
+        // 위젯 상태 갱신이 결과 표시를 대신한다 (별도 팝업/토스트 없음)
         thread {
             try {
                 GceApi(sa, project).runAction(inst, action)
                 LogStore.add("$name ${action.label} 완료 (위젯)")
-                runOnUiThread {
-                    if (!isFinishing && !isDestroyed) {
-                        Toast.makeText(this, "$name ${action.label} 완료", Toast.LENGTH_LONG).show()
-                    }
-                }
             } catch (e: Exception) {
                 LogStore.add("$name ${action.label} 실패: ${e.message}")
                 runOnUiThread {
