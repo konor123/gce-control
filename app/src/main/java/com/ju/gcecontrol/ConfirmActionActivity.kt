@@ -1,6 +1,8 @@
 package com.ju.gcecontrol
 
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
@@ -48,7 +50,10 @@ class ConfirmActionActivity : AppCompatActivity() {
                 subtitle = subtitle,
                 onCancelled = { finish() },
             ) {
+                // 지문 성공하면 창을 바로 닫고 동작은 뒤에서 실행한다
+                // (창이 남아 있으면 투명해도 화면 전체를 덮어 터치를 막는다)
                 runAction(project, zone, name, action)
+                finish()
             }
             return
         }
@@ -71,6 +76,7 @@ class ConfirmActionActivity : AppCompatActivity() {
             .setPositiveButton(action.label) { _, _ ->
                 BiometricAuth.confirm(this, "$name ${action.label}") {
                     runAction(project, zone, name, action)
+                    finish()
                 }
             }
             .setOnDismissListener { if (!isFinishing) finish() }
@@ -78,24 +84,28 @@ class ConfirmActionActivity : AppCompatActivity() {
             .show()
     }
 
+    /**
+     * 동작을 백그라운드 스레드에서 실행한다. 액티비티가 닫힌 뒤에도 동작이
+     * 계속되도록 앱 컨텍스트만 사용한다 (액티비티 참조 없음).
+     */
     private fun runAction(project: String, zone: String, name: String, action: GceAction) {
-        val json = CredStore.loadJson(this)
+        val appContext = applicationContext
+        val hasLocalSsd = intent.getBooleanExtra(EXTRA_HAS_LOCAL_SSD, false)
+        val json = CredStore.loadJson(appContext)
         if (json == null) {
-            Toast.makeText(this, "서비스 계정이 없습니다", Toast.LENGTH_LONG).show()
-            finish()
+            Toast.makeText(appContext, "서비스 계정이 없습니다", Toast.LENGTH_LONG).show()
             return
         }
         val sa = try {
             ServiceAccount(json)
         } catch (e: Exception) {
-            Toast.makeText(this, "${e.message}", Toast.LENGTH_LONG).show()
-            finish()
+            Toast.makeText(appContext, "${e.message}", Toast.LENGTH_LONG).show()
             return
         }
         val inst = GceInstance(
             name = name, zone = zone, status = "", machineType = "",
             externalIp = null, internalIp = null, lastStartTimestamp = null,
-            hasLocalSsd = intent.getBooleanExtra(EXTRA_HAS_LOCAL_SSD, false),
+            hasLocalSsd = hasLocalSsd,
         )
         // 위젯 상태 갱신이 결과 표시를 대신한다 (별도 팝업/토스트 없음)
         thread {
@@ -104,15 +114,12 @@ class ConfirmActionActivity : AppCompatActivity() {
                 LogStore.add("$name ${action.label} 완료 (위젯)")
             } catch (e: Exception) {
                 LogStore.add("$name ${action.label} 실패: ${e.message}")
-                runOnUiThread {
-                    if (!isFinishing && !isDestroyed) {
-                        Toast.makeText(this, "${action.label} 실패: ${e.message}", Toast.LENGTH_LONG).show()
-                    }
+                Handler(Looper.getMainLooper()).post {
+                    Toast.makeText(appContext, "${action.label} 실패: ${e.message}", Toast.LENGTH_LONG).show()
                 }
             } finally {
                 // 상태가 바뀌었으니 모든 위젯 갱신 (이 위젯 포함)
-                GceWidgetUpdater.updateAll(this)
-                runOnUiThread { finish() }
+                GceWidgetUpdater.updateAll(appContext)
             }
         }
     }
